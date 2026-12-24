@@ -1,0 +1,12 @@
+import { execFileSync } from 'node:child_process';
+const run = (s) => execFileSync('node', ['main.ts'], { input: s, encoding: 'utf8' });
+let n = 0;
+const eq = (got, want, name) => { n++; if (got !== want) throw new Error(name + ': ' + JSON.stringify(got) + ' != ' + JSON.stringify(want)); };
+eq(run(''), '', 'empty');
+eq(run('\n'), '0\n', 'one empty line');
+eq(run('a\nab\naba\nabca\nracecar\nabba\naaaa\nabc\n'), '1\n1\n3\n1\n7\n4\n4\n1\n', 'basics');
+eq(run('ab'.repeat(3000) + '\n' + 'a'.repeat(5000) + '\n'), '5999\n5000\n', 'long repeated');
+eq(run('åßå\nab🙂ba\n'), '3\n5\n', 'unicode code points');
+eq(run('abba\r\nabc\r\n'), '4\n1\n', 'crlf');
+eq(run('no-newline'), '1\n', 'no trailing newline');
+console.log(n + ' tests passed');
